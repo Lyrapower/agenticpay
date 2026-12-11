@@ -78,11 +78,10 @@ export function buildProjectCalendarEvents(input: ProjectCalendarInput): ICSEven
     const dueDate = toDate(milestone.dueDate);
     if (!dueDate) continue;
 
-    milestoneDays.push(dueDate);
-
     const uid = milestoneEventUid(input.projectId, milestone.id);
     if (seenUids.has(uid)) continue;
     seenUids.add(uid);
+    milestoneDays.push(dueDate);
 
     events.push({
       uid,
