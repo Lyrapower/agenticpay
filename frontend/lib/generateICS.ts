@@ -26,7 +26,7 @@ export interface ICSEvent {
   description?: string;
   location?: string;
   start: Date;
-  /** Only used for timed events; ignored when `allDay` is true. */
+  /** Exclusive end. All-day events compare calendar dates in UTC. */
   end?: Date;
   /** Emit a date-only event. Defaults to `true`, since these are due dates. */
   allDay?: boolean;
@@ -114,12 +114,19 @@ function serializeEvent(event: ICSEvent, now: Date): string[] | undefined {
     const endDate = isValidDate(event.end)
       ? event.end
       : new Date(event.start.getTime() + 24 * 60 * 60 * 1000);
+    if (!isValidDate(endDate) || formatICSDate(endDate) <= formatICSDate(event.start)) {
+      return undefined;
+    }
     lines.push(`DTSTART;VALUE=DATE:${formatICSDate(event.start)}`);
     lines.push(`DTEND;VALUE=DATE:${formatICSDate(endDate)}`);
   } else {
     const end = isValidDate(event.end)
       ? event.end
       : new Date(event.start.getTime() + 60 * 60 * 1000);
+    // The wire format drops milliseconds. Validate at that same precision.
+    if (!isValidDate(end) || formatICSDateTime(end) <= formatICSDateTime(event.start)) {
+      return undefined;
+    }
     lines.push(`DTSTART:${formatICSDateTime(event.start)}`);
     lines.push(`DTEND:${formatICSDateTime(end)}`);
   }

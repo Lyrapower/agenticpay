@@ -222,3 +222,20 @@ describe('generateICS', () => {
     expect(ics.replace(/\r\n /g, '')).toContain('z'.repeat(400));
   });
 });
+
+describe('serialized event bounds', () => {
+  it('rejects reversed or equal calendar days and preserves other events', () => {
+    const text = generateICS([
+      event({ summary: 'same', end: new Date('2026-04-15T23:59:00Z') }),
+      event({ summary: 'past', end: new Date('2026-04-14T12:00:00Z') }),
+      event({ summary: 'valid' }),
+    ], NOW);
+    expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(text).toContain('SUMMARY:valid');
+  });
+
+  it('rejects timed events whose duration vanishes at second precision', () => {
+    const text = generateICS([event({ allDay: false, end: new Date('2026-04-15T00:00:00.999Z') })], NOW);
+    expect(text).not.toContain('BEGIN:VEVENT');
+  });
+});

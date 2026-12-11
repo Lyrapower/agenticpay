@@ -224,3 +224,14 @@ describe('buildProjectCalendarFilename', () => {
     expect(buildProjectCalendarFilename('///')).toBe('project.ics');
   });
 });
+
+it('does not let a discarded duplicate milestone hide the real deadline', () => {
+  const deadline = '2026-05-22T00:00:00Z';
+  const events = buildProjectCalendarEvents({
+    projectId: '7', projectTitle: 'Design', deadline,
+    milestones: [milestone(), milestone({ dueDate: deadline })],
+  });
+  const calendar = generateICS(events);
+  expect(calendar).toContain('DTSTART;VALUE=DATE:20260415');
+  expect(calendar).toContain('DTSTART;VALUE=DATE:20260522');
+});
